@@ -1,0 +1,63 @@
+.content-row {
+    display: flex;
+    flex-wrap: wrap;        /* stacks the columns on narrow screens */
+    align-items: flex-start;
+    gap: 30px;
+    padding: 20px;
+}
+
+.text-column {
+    flex: 1 1 400px;
+}
+
+.media-column {
+    flex: 1 1 400px;
+    display: flex;
+    flex-direction: column; /* image on top, video below */
+    gap: 20px;
+}
+
+.media-column img {
+    max-width: 100%;
+    height: auto;
+    align-self: center;
+}
+
+.media-column iframe {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;   /* keeps the video's shape as it resizes */
+}
+/* This puts a box around whatever is contained in the <div> */
+.card-box {
+    background: whitesmoke;
+    color: black;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(44, 21, 142, 0.15);
+    opacity: 0.8
+}
+/* This is for moving text to the center */
+.center-text {
+    text-align: center;
+}
+/* Back to top style */
+.card-box-btt {
+    background: whitesmoke;
+    color: black;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(44, 21, 142, 0.15);
+    opacity: 0.8;
+    text-decoration: none;
+}
+
+.card-box-btt:hover {
+    color: darkolivegreen;
+    text-shadow: 0 10px 16px rgba(0, 0, 0, 0.2);
+    transform: translateY(-4px);
+}
+
+

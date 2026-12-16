@@ -1,0 +1,48 @@
+/* Styles for contact page */
+.mycard {
+  display: inline-block;      
+  padding: 12px 24px;         
+  background-color: gray;
+  color:whitesmoke;              
+  text-decoration: none;      
+  border: 3px solid black;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mycard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 16px rgba(0, 0, 0, 0.2);
+  color: black;
+}
+
+.mytextlink {
+    display: inline-block;
+    transition: box-shadow 0.2s ease;  
+}
+
+.mytextlink:hover {
+    text-shadow: 0 10px 16px rgba(0, 0, 0, 0.2);
+    transform: translateY(-4px);
+}
+
+
+ /* Scratch Page styles */
+.scratchtext {  
+    display: inline-block;           
+    color: black;
+    text-decoration: none;
+    transition: transform 0.2s ease, text-shadow 0.2s ease;
+}
+
+.scratchtext:hover {
+    text-shadow: 0 10px 16px rgba(44, 21, 142, 0.2);
+    transform: translateY(-4px);
+    color: darkolivegreen
+}
+
+.img {
+    border-radius: 15px;
+}
+
