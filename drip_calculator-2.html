@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DRIP portfolio calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --ink:#12201c;
+    --page:#0f2a24;
+    --paper:#f6f3ec;
+    --paper-2:#ece6d8;
+    --brass:#b08d57;
+    --brass-dark:#7a5f37;
+    --sage:#5c7a68;
+    --line:#d8d1bf;
+    --muted:#7a7566;
+    --error:#a3402d;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  .app{
+    font-family:'Inter',sans-serif;
+    background:var(--page);
+    color:var(--ink);
+    padding:2.5rem 1.5rem;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+  }
+  .card{
+    width:100%;
+    max-width:640px;
+    background:var(--paper);
+    border-radius:4px;
+    box-shadow:0 1px 0 rgba(0,0,0,0.06);
+    overflow:hidden;
+  }
+  .masthead{
+    padding:1.75rem 2rem 1.5rem;
+    border-bottom:1px solid var(--line);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--sage);
+    margin:0 0 0.4rem;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:26px;
+    margin:0 0 0.5rem;
+    letter-spacing:-0.01em;
+  }
+  .params{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:0.75rem;
+    margin-top:1rem;
+  }
+  .param{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .param b{
+    display:block;
+    font-size:15px;
+    color:var(--ink);
+    font-weight:500;
+  }
+  .param-input{
+    display:block;
+    width:100%;
+    margin-top:0.15rem;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:15px;
+    font-weight:500;
+    color:var(--ink);
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:0.3rem 0.5rem;
+  }
+  .param-input:focus{
+    outline:none;
+    border-color:var(--brass);
+  }
+  .body{
+    padding:1.75rem 2rem 2rem;
+  }
+  .solve-label{
+    font-size:13px;
+    color:var(--muted);
+    margin:0 0 0.6rem;
+  }
+  .segmented{
+    display:flex;
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    margin-bottom:1.75rem;
+  }
+  .segmented button{
+    flex:1;
+    padding:0.6rem 0.5rem;
+    background:var(--paper);
+    border:none;
+    border-right:1px solid var(--line);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .segmented button:last-child{border-right:none;}
+  .segmented button.active{
+    background:var(--ink);
+    color:var(--paper);
+  }
+  .field{
+    margin-bottom:1.1rem;
+  }
+  .field label{
+    display:block;
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:0.3rem;
+  }
+  .field label span{
+    color:var(--ink);
+    font-weight:500;
+  }
+  .field input{
+    width:100%;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:15px;
+    padding:0.6rem 0.75rem;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .field input:focus{
+    outline:none;
+    border-color:var(--brass);
+  }
+  .field.solved{
+    opacity:0.55;
+  }
+  .field.solved input{
+    background:var(--paper-2);
+  }
+  .result{
+    margin-top:1.75rem;
+    border-top:2px solid var(--ink);
+    padding-top:1.25rem;
+  }
+  .result-line{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:0.3rem 0;
+    font-size:13px;
+  }
+  .result-line.total{
+    border-top:1px dashed var(--line);
+    margin-top:0.5rem;
+    padding-top:0.75rem;
+    font-size:14px;
+  }
+  .result-line .k{color:var(--muted);}
+  .result-line .v{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:500;
+  }
+  .result-line.total .v{
+    font-family:'Fraunces',serif;
+    font-size:22px;
+    font-weight:500;
+    color:var(--brass-dark);
+  }
+  .note{
+    margin-top:1rem;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.5;
+  }
+  .warn{
+    color:var(--error);
+    font-size:13px;
+    margin-top:0.5rem;
+  }
+  .dividend-section{
+    margin-top:1.5rem;
+    padding-top:1.25rem;
+    border-top:1px solid var(--line);
+  }
+  #div-chart{
+    display:block;
+    margin:0.5rem 0 0.75rem;
+  }
+  .slider-row{
+    margin:0.25rem 0 0.75rem;
+  }
+  .slider-row input[type="range"]{
+    width:100%;
+    accent-color:var(--brass);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="card">
+    <div class="masthead">
+      <p class="eyebrow">DRIP model &middot; weekly contributions, adjustable dividend compounding</p>
+      <h1>Portfolio ledger calculator</h1>
+      <div class="params">
+        <div class="param">Price appreciation (r), %<input type="number" id="in-r" value="3.00" step="any" class="param-input"></div>
+        <div class="param">Dividend yield (y), %<input type="number" id="in-y" value="5.13" step="any" class="param-input"></div>
+        <div class="param">Compounds per year (m)<input type="number" id="in-m" value="12" step="1" min="1" class="param-input"></div>
+        <div class="param">Combined return<b id="p-ry">8.13%</b></div>
+        <div class="param">Equiv. weekly rate (Rw)<b id="p-rw">0.1559%</b></div>
+      </div>
+    </div>
+    <div class="body">
+      <p class="solve-label">Solve for</p>
+      <div class="segmented" id="segmented">
+        <button data-target="A" class="active">A &middot; final value</button>
+        <button data-target="P">P &middot; principal</button>
+        <button data-target="n">n &middot; years</button>
+      </div>
+
+      <div class="field" id="field-A">
+        <label>Target final portfolio value &middot; <span>A</span></label>
+        <input type="number" id="in-A" value="100000" step="any">
+      </div>
+      <div class="field" id="field-P">
+        <label>Initial principal &middot; <span>P</span></label>
+        <input type="number" id="in-P" value="5000" step="any">
+      </div>
+      <div class="field" id="field-W">
+        <label>Weekly contribution &middot; <span>W</span></label>
+        <input type="number" id="in-W" value="50" step="any">
+      </div>
+      <div class="field" id="field-n">
+        <label>Timeline &middot; <span>n</span> (years)</label>
+        <input type="number" id="in-n" value="15" step="any">
+      </div>
+
+      <div class="result">
+        <div class="result-line"><span class="k">Weekly rate (Rw)</span><span class="v" id="out-rw">-</span></div>
+        <div class="result-line"><span class="k">Compounding periods (52n)</span><span class="v" id="out-periods">-</span></div>
+        <div class="result-line total"><span class="k" id="out-label">Final value (A)</span><span class="v" id="out-value">-</span></div>
+      </div>
+      <div class="warn" id="warn"></div>
+
+      <div class="dividend-section">
+        <p class="solve-label">Estimated dividend income per compounding period</p>
+        <svg id="div-chart" viewBox="0 0 560 130" width="100%" height="130" preserveAspectRatio="none"></svg>
+        <div class="slider-row">
+          <input type="range" id="div-slider" min="0" max="1" value="0" step="1">
+        </div>
+        <div class="result-line total"><span class="k" id="div-scrub-label">Period 0</span><span class="v" id="div-scrub-value">-</span></div>
+        <div class="result-line"><span class="k" id="div-start-label">Period 1</span><span class="v" id="div-start">-</span></div>
+        <div class="result-line"><span class="k" id="div-end-label">Final period</span><span class="v" id="div-end">-</span></div>
+      </div>
+
+      <p class="note">Rw = (1 + (r+y)/m)^(m/52) − 1, where m is the compounding frequency above, reconciling weekly contributions with however often dividends compound. All three solve modes hold W (weekly contribution) fixed as a known input. Dividend estimates apply y/m against the modeled portfolio value at each compounding period; they illustrate income the DRIP is generating, and don't add to the compounding above (the reinvestment is already priced into r + y).</p>
+    </div>
+  </div>
+</div>
+<script>
+const inR = document.getElementById('in-r');
+const inY = document.getElementById('in-y');
+const inM = document.getElementById('in-m');
+let Rw = 0;
+
+function updateRates(){
+  const r = parseFloat(inR.value) / 100;
+  const y = parseFloat(inY.value) / 100;
+  const m = Math.max(1, parseFloat(inM.value) || 12);
+  const combined = r + y;
+  Rw = Math.pow(1 + combined/m, m/52) - 1;
+  document.getElementById('p-ry').textContent = (combined*100).toFixed(2) + '%';
+  document.getElementById('p-rw').textContent = (Rw*100).toFixed(4) + '%';
+}
+updateRates();
+
+let solveFor = 'A';
+const fields = ['A','P','W','n'];
+const inputs = {
+  A: document.getElementById('in-A'),
+  P: document.getElementById('in-P'),
+  W: document.getElementById('in-W'),
+  n: document.getElementById('in-n')
+};
+const fieldDivs = {
+  A: document.getElementById('field-A'),
+  P: document.getElementById('field-P'),
+  W: document.getElementById('field-W'),
+  n: document.getElementById('field-n')
+};
+
+function portfolioValueAtYears(P0, W0, t){
+  const periods = 52 * t;
+  const growth = Math.pow(1 + Rw, periods);
+  return P0 * growth + W0 * ((growth - 1) / Rw);
+}
+
+let chartState = { points: [], periodsCount: 0, maxDiv: 1, m: 12 };
+const divSlider = document.getElementById('div-slider');
+
+function renderDividendChart(P0, W0, nYears){
+  const svg = document.getElementById('div-chart');
+  const y = parseFloat(inY.value) / 100;
+  const m = Math.max(1, parseFloat(inM.value) || 12);
+  if(!isFinite(nYears) || nYears <= 0 || !isFinite(P0)){
+    svg.innerHTML = '';
+    document.getElementById('div-start').textContent = '-';
+    document.getElementById('div-end').textContent = '-';
+    document.getElementById('div-scrub-value').textContent = '-';
+    divSlider.max = 1;
+    divSlider.value = 0;
+    chartState = { points: [], periodsCount: 0, maxDiv: 1, m };
+    return;
+  }
+  const periodsCount = Math.max(1, Math.round(nYears * m));
+  const points = [];
+  for(let p = 0; p <= periodsCount; p++){
+    const value = portfolioValueAtYears(P0, W0, p / m);
+    points.push(value * (y / m));
+  }
+  const maxDiv = Math.max(...points, 1);
+  chartState = { points, periodsCount, maxDiv, m };
+
+  const wasAtEnd = parseInt(divSlider.value, 10) >= parseInt(divSlider.max, 10);
+  divSlider.max = periodsCount;
+  divSlider.value = wasAtEnd ? periodsCount : Math.min(parseInt(divSlider.value, 10) || 0, periodsCount);
+
+  drawChart();
+  updateScrubReadout();
+
+  document.getElementById('div-start-label').textContent = 'Period 1';
+  document.getElementById('div-start').textContent = fmtCurrency(points[Math.min(1, points.length - 1)]);
+  document.getElementById('div-end').textContent = fmtCurrency(points[points.length - 1]);
+  document.getElementById('div-end-label').textContent = 'Period ' + periodsCount;
+}
+
+function drawChart(){
+  const svg = document.getElementById('div-chart');
+  const { points, periodsCount, maxDiv } = chartState;
+  if(!points.length){ svg.innerHTML = ''; return; }
+  const w = 560, h = 130, padL = 4, padR = 4, padT = 10, padB = 10;
+  const stepX = (w - padL - padR) / periodsCount;
+  const path = points.map((v, i) => {
+    const x = padL + i * stepX;
+    const yy = padT + (h - padT - padB) * (1 - v / maxDiv);
+    return (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + yy.toFixed(1);
+  }).join(' ');
+  const areaPath = path + ' L' + (padL + periodsCount * stepX).toFixed(1) + ',' + (h - padB) + ' L' + padL + ',' + (h - padB) + ' Z';
+
+  const scrubIdx = Math.min(parseInt(divSlider.value, 10) || 0, points.length - 1);
+  const mx = padL + scrubIdx * stepX;
+  const my = padT + (h - padT - padB) * (1 - points[scrubIdx] / maxDiv);
+
+  svg.innerHTML =
+    '<path d="' + areaPath + '" fill="#b08d5722" stroke="none"></path>' +
+    '<path d="' + path + '" fill="none" stroke="#b08d57" stroke-width="2"></path>' +
+    '<line x1="' + mx.toFixed(1) + '" y1="' + padT + '" x2="' + mx.toFixed(1) + '" y2="' + (h - padB) + '" stroke="#12201c" stroke-width="1" stroke-dasharray="3,3"></line>' +
+    '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="4.5" fill="#12201c"></circle>';
+}
+
+function updateScrubReadout(){
+  const { points } = chartState;
+  const idx = Math.min(parseInt(divSlider.value, 10) || 0, points.length - 1);
+  document.getElementById('div-scrub-label').textContent = 'Period ' + idx;
+  document.getElementById('div-scrub-value').textContent = points.length ? fmtCurrency(points[idx]) : '-';
+}
+
+divSlider.addEventListener('input', () => {
+  drawChart();
+  updateScrubReadout();
+});
+
+
+function fmtCurrency(v){
+  return '$' + v.toLocaleString(undefined,{maximumFractionDigits:0});
+}
+
+function compute(){
+  updateRates();
+  const warn = document.getElementById('warn');
+  warn.textContent = '';
+  const A = parseFloat(inputs.A.value);
+  const P = parseFloat(inputs.P.value);
+  const W = parseFloat(inputs.W.value);
+  const n = parseFloat(inputs.n.value);
+
+  let result = null;
+  let periods = null;
+
+  try{
+    if(solveFor === 'A'){
+      periods = 52 * n;
+      const growth = Math.pow(1 + Rw, periods);
+      result = P * growth + W * ((growth - 1) / Rw);
+      document.getElementById('out-label').textContent = 'Final value (A)';
+      document.getElementById('out-value').textContent = fmtCurrency(result);
+      renderDividendChart(P, W, n);
+    } else if(solveFor === 'P'){
+      periods = 52 * n;
+      const growth = Math.pow(1 + Rw, periods);
+      result = (A - W * ((growth - 1) / Rw)) / growth;
+      document.getElementById('out-label').textContent = 'Required principal (P)';
+      document.getElementById('out-value').textContent = fmtCurrency(result);
+      if(result < 0) warn.textContent = 'Weekly contributions alone exceed the target — required principal is negative.';
+      renderDividendChart(result, W, n);
+    } else if(solveFor === 'n'){
+      const num = A + (W / Rw);
+      const den = P + (W / Rw);
+      if(num <= 0 || den <= 0 || num < den){
+        warn.textContent = 'Target must exceed what contributions alone would produce from this principal.';
+        document.getElementById('out-value').textContent = '-';
+        document.getElementById('out-periods').textContent = '-';
+        renderDividendChart(P, W, NaN);
+        return;
+      }
+      result = Math.log(num / den) / (52 * Math.log(1 + Rw));
+      periods = 52 * result;
+      document.getElementById('out-label').textContent = 'Timeline (n, years)';
+      document.getElementById('out-value').textContent = result.toFixed(2) + ' yrs';
+      renderDividendChart(P, W, result);
+    }
+  }catch(e){
+    warn.textContent = 'Check your inputs — calculation failed.';
+    return;
+  }
+
+  document.getElementById('out-rw').textContent = (Rw*100).toFixed(4) + '%';
+  document.getElementById('out-periods').textContent = periods ? Math.round(periods).toLocaleString() : '-';
+}
+
+document.getElementById('segmented').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  solveFor = btn.dataset.target;
+  document.querySelectorAll('#segmented button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  fields.forEach(f => {
+    fieldDivs[f].classList.toggle('solved', f === solveFor);
+    inputs[f].disabled = (f === solveFor);
+  });
+  compute();
+});
+
+fields.forEach(f => {
+  inputs[f].addEventListener('input', compute);
+});
+inR.addEventListener('input', compute);
+inY.addEventListener('input', compute);
+inM.addEventListener('input', compute);
+
+fieldDivs.A.classList.add('solved');
+inputs.A.disabled = true;
+compute();
+</script>
+</body>
+</html>
